@@ -1,0 +1,17 @@
+{
+  "name": "e2e-playwright",
+  "version": "1.0.0",
+  "description": "E2E tests for the Sauce Demo shop",
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "report": "playwright show-report",
+    "typecheck": "tsc"
+  },
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}

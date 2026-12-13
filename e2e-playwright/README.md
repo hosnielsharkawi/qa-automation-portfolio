@@ -1,8 +1,8 @@
-# E2E Web Tests for Sauce Demo
+# Playwright Tests: Sauce Demo UI and Restful Booker API
 
-Playwright tests in TypeScript for [Sauce Demo](https://www.saucedemo.com), a practice shop made for testing.
+Playwright tests in TypeScript for [Sauce Demo](https://www.saucedemo.com), a practice shop made for testing, and API tests for [Restful Booker](https://restful-booker.herokuapp.com), a practice booking API.
 
-## What is covered
+## UI tests
 
 17 tests, run on Chromium and Firefox:
 
@@ -10,6 +10,24 @@ Playwright tests in TypeScript for [Sauce Demo](https://www.saucedemo.com), a pr
 - **Sorting (4):** default A to Z, Z to A, price low to high, price high to low
 - **Cart (4):** add two products, remove from the products page, remove the last item from the cart page, cart survives a reload
 - **Checkout (3):** full order with subtotal + tax = total checked, missing first name, missing postal code
+
+## API tests
+
+11 tests in `api-tests/`, no browser needed. Every test creates its own booking, so nothing depends on data that someone else on this shared demo API might change.
+
+- **Auth (3):** valid login returns a token, wrong password returns no token, wrong password should return 401
+- **Booking (8):** create, read by id, full update with a token, partial update, update without a token gets 403, delete then 404, unknown id gets 404, booking without a first name should get 400
+
+All requests go through `helpers/BookingApi.ts`, the same idea as the page objects on the UI side.
+
+### Bugs found
+
+| Request | Expected | Actual |
+|---|---|---|
+| `POST /auth` with a wrong password | `401 Unauthorized` | `200 OK` with `{"reason":"Bad credentials"}` |
+| `POST /booking` without `firstname` | `400 Bad Request` | `500 Internal Server Error` |
+
+Each bug has a test that expects the correct answer and is marked `test.fail(...)`. The suite stays green while the bug is there, and the test will turn red the day the API is fixed, so I'll know to remove the mark.
 
 ## How it is built
 
@@ -21,7 +39,8 @@ Playwright tests in TypeScript for [Sauce Demo](https://www.saucedemo.com), a pr
 ```
 e2e-playwright/
 ├── pages/          LoginPage, InventoryPage, CartPage, CheckoutPage
-├── tests/          fixtures + one spec file per feature
+├── tests/          UI: fixtures + one spec file per feature
+├── api-tests/      API: specs + helpers/BookingApi.ts
 └── test-data/      demo users and checkout data
 ```
 
@@ -30,8 +49,9 @@ e2e-playwright/
 ```bash
 npm ci
 npx playwright install chromium firefox
-npm test                 # both browsers
-npm run test:chromium    # Chromium only
+npm test                 # everything
+npm run test:ui          # UI tests, both browsers
+npm run test:api         # API tests only
 npm run report           # open the last HTML report
 ```
 

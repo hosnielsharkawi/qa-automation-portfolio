@@ -8,6 +8,7 @@ Test projects for the Sauce Demo shop (UI) and the Restful Booker API.
 - `e2e-playwright/pages/` - one page object per page
 - `e2e-playwright/api-tests/` - API tests, requests go through `helpers/BookingApi.ts`
 - `e2e-selenium-csharp/` - Selenium + NUnit login tests
+- `manual-testing/` - test cases, bug reports and screenshots. Bug IDs (BUG-01...) match the GitHub Issues
 
 ## Test rules
 
